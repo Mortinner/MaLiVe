@@ -727,11 +727,15 @@ def test_battlenet_game_entry_opens_the_game(env):
     assert h.launcher == bnet and h.args == ["--exec=launch WTCG"]
 
     app.entries.append(config.Entry(id="hearthstone", name="Hearthstone", exe=str(hs)))
+    app.entries.append(config.Entry(id="battle-net", name="Battle.net",
+                                    exe=str(bnet.parent / "Battle.net Launcher.exe")))
     app.save()
     assert runner.main(["--app", app.id, "--entry", "hearthstone"]) == 0
     call = env.calls()[-1]
     assert call["argv"][0].endswith("Battle.net/Battle.net.exe") and call["argv"][1:] == ["--exec=launch WTCG"]
-    assert call["gameid"] == f"umu-{pfx.window_id(app, 'hearthstone')}"
+    # El cliente de Battle.net que se abre aquí se queda abierto: lleva la
+    # identidad de ventana de Battle.net, no la de Hearthstone
+    assert call["gameid"] == f"umu-{pfx.window_id(app, 'battle-net')}"
 
 
 def test_launcher_order_is_repeated_until_the_game_runs(env, monkeypatch):

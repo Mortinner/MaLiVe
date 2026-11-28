@@ -269,11 +269,17 @@ def launch_through(app: App, entry: config.Entry, h) -> int:
     log.info("%s: abriendo %s con %s %s (lanzador %s)", entry.id, h.game_dir, h.launcher, h.args,
              "ya abierto" if was_running else "cerrado")
     state = {"start": _time.monotonic(), "next": 0, "done": was_running}
+    # El cliente del lanzador se queda abierto (bandeja) y todo lo que se abra
+    # después pasa por él y hereda su identidad de ventana: tiene que ser la
+    # del lanzador, no la del juego con el que se abrió la primera vez (si no,
+    # Battle.net salía en la barra de tareas como «Hearthstone»).
+    owner = next((e.id for e in app.entries
+                  if Path(e.exe).parent == h.launcher.parent and not e.args), None)
 
     def resend() -> None:
         try:
             pfx.run_umu(app, config.load_global(), [str(h.launcher), *h.args], cwd=h.launcher.parent,
-                        verb="run", entry_id=entry.id)
+                        verb="run", entry_id=owner)
         except Exception as e:  # noqa: BLE001
             log.warning("no se pudo repetir la orden del lanzador: %s", e)
 
@@ -292,10 +298,9 @@ def launch_through(app: App, entry: config.Entry, h) -> int:
             state["next"] += 1
             threading.Thread(target=resend, daemon=True).start()
 
-    rc = launch(app, h.launcher, list(h.args), h.launcher.parent, entry_id=entry.id, on_tick=tick)
-    # Battle.net.exe abre el cliente y termina enseguida: umu-run vuelve antes
-    # de que haya sesión, así que la espera sigue aquí mientras el contenedor
-    # esté en marcha (con Battle.net cerrado no se llegaba a repetir la orden).
+    rc = launch(app, h.launcher, list(h.args), h.launcher.parent, entry_id=owner or "", on_tick=tick)
+    # Si umu-run vuelve antes de que el juego arranque, la espera sigue aquí
+    # mientras el contenedor esté en marcha.
     while not state["done"] and pfx.is_busy(prefix):
         tick()
         _time.sleep(3)

@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.1.40
+- Battle.net salía en la barra de tareas como «Hearthstone»: el cliente de
+  Battle.net que se abre al lanzar un juego se queda abierto (bandeja), y todo
+  lo que se abre después pasa por él y hereda su identidad. Ahora, cuando un
+  juego abre el lanzador, este se abre con la identidad del lanzador. Los
+  juegos que abre el lanzador salen bajo su botón.
+
 ## 0.1.39
 - Juegos de Battle.net con Battle.net cerrado: se abría Battle.net y el juego
   no llegaba a arrancar. Battle.net.exe abre el cliente y termina enseguida,
