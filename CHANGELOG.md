@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.1.39
+- Juegos de Battle.net con Battle.net cerrado: se abría Battle.net y el juego
+  no llegaba a arrancar. Battle.net.exe abre el cliente y termina enseguida,
+  así que MaLiVe dejaba de repetir la orden antes de que hubiera sesión. Ahora
+  sigue repitiéndola (hasta 5 minutos) mientras el contenedor esté en marcha,
+  hasta que el juego arranca.
+
 ## 0.1.38
 - **Los juegos de Battle.net se abren desde el menú.** Los accesos que crea
   Battle.net (Hearthstone, Diablo IV…) solo abren Battle.net en la pestaña del

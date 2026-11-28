@@ -256,7 +256,7 @@ def run_entry(app_id: str, entry_id: str, docs: list[Path] | None = None) -> int
 
 # Si el lanzador no estaba abierto, su orden solo lo abre (inicio de sesión,
 # actualización…) y no el juego: se repite hasta que el juego arranca.
-RESEND_AT = (15, 30, 50, 75, 105, 140, 180)
+RESEND_AT = (15, 30, 50, 75, 105, 140, 180, 240, 300)
 
 
 def launch_through(app: App, entry: config.Entry, h) -> int:
@@ -292,7 +292,14 @@ def launch_through(app: App, entry: config.Entry, h) -> int:
             state["next"] += 1
             threading.Thread(target=resend, daemon=True).start()
 
-    return launch(app, h.launcher, list(h.args), h.launcher.parent, entry_id=entry.id, on_tick=tick)
+    rc = launch(app, h.launcher, list(h.args), h.launcher.parent, entry_id=entry.id, on_tick=tick)
+    # Battle.net.exe abre el cliente y termina enseguida: umu-run vuelve antes
+    # de que haya sesión, así que la espera sigue aquí mientras el contenedor
+    # esté en marcha (con Battle.net cerrado no se llegaba a repetir la orden).
+    while not state["done"] and pfx.is_busy(prefix):
+        tick()
+        _time.sleep(3)
+    return rc
 
 
 # --------------------------------------------------------------------------

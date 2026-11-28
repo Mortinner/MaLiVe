@@ -732,3 +732,33 @@ def test_battlenet_game_entry_opens_the_game(env):
     call = env.calls()[-1]
     assert call["argv"][0].endswith("Battle.net/Battle.net.exe") and call["argv"][1:] == ["--exec=launch WTCG"]
     assert call["gameid"] == f"umu-{pfx.window_id(app, 'hearthstone')}"
+
+
+def test_launcher_order_is_repeated_until_the_game_runs(env, monkeypatch):
+    """Battle.net.exe vuelve enseguida aunque el cliente siga abriéndose: la
+    orden se repite mientras el contenedor esté en marcha y hasta ver el juego."""
+    from malive import launchers
+    app = config.App(id="bn", name="Battle.net", kind="installed", prefix="bn", proton="GE-Proton10-1")
+    entry = config.Entry(id="hs", name="Hearthstone", exe="/x/hs.exe")
+    h = launchers.Handoff(Path("/x/Battle.net.exe"), ["--exec=launch WTCG"], "c:\\hs", "Battle.net")
+    clock = {"t": 0.0}
+    sent = []
+    monkeypatch.setattr(runner, "launch", lambda *a, **k: 0)
+    monkeypatch.setattr(launchers, "running", lambda *a: False)
+    monkeypatch.setattr(launchers, "game_running", lambda *a: len(sent) >= 2)
+    monkeypatch.setattr(pfx, "is_busy", lambda p: True)
+    monkeypatch.setattr(pfx, "run_umu", lambda *a, **k: sent.append(a[2]) or (0, 0.0))
+    import threading
+    import time
+
+    class NowThread:
+        def __init__(self, target, daemon=None):
+            self.target = target
+
+        def start(self):
+            self.target()
+    monkeypatch.setattr(threading, "Thread", NowThread)
+    monkeypatch.setattr(time, "monotonic", lambda: clock["t"])
+    monkeypatch.setattr(time, "sleep", lambda s: clock.__setitem__("t", clock["t"] + s))
+    assert runner.launch_through(app, entry, h) == 0
+    assert sent == [["/x/Battle.net.exe", "--exec=launch WTCG"]] * 2
