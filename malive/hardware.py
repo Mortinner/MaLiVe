@@ -126,8 +126,8 @@ def detect(sys_root: Path = Path("/sys"), proc_root: Path = Path("/proc"), with_
 def profile_env(hw: Hardware) -> dict[str, str]:
     """Variables que se ponen a todos los programas según el equipo."""
     env: dict[str, str] = {}
-    if hw.nvidia is not None:
-        env["PROTON_ENABLE_NVAPI"] = "1"
+    # NVAPI no va aquí: lo pone prefix.setup_nvidia junto con CUDA/NVENC, así
+    # «malive nvidia APP off» lo quita de verdad (antes se quedaba puesto)
     if hw.hybrid:
         dedicated = [g for g in hw.gpus if not g.boot_vga] or [g for g in hw.gpus if g.vendor != "intel"]
         target = dedicated[0] if dedicated else None

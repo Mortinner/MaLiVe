@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.42
+- `malive nvidia APP off` ahora quita también NVAPI. Antes el perfil de
+  hardware lo activaba para todos los programas con tarjeta NVIDIA y el «off»
+  solo quitaba CUDA/NVENC. NVAPI va ahora con el soporte NVIDIA de cada
+  programa (activado por defecto, como hasta ahora).
+
 ## 0.1.41
 - `malive proton use APP VERSIÓN` descarga la versión de GE-Proton si no
   estaba (por ejemplo una más antigua, como GE-Proton9-25, para un juego que

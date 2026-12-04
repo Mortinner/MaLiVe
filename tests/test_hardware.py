@@ -37,7 +37,7 @@ def test_desktop_single_nvidia(tmp_path):
     hw = hardware.detect(sysr, procr, with_names=False)
     assert hw.cpu.startswith("Intel(R) Xeon") and hw.ram_gb > 120
     assert len(hw.gpus) == 1 and hw.nvidia is not None and hw.nvidia_driver == "580.95.05"
-    assert hardware.profile_env(hw) == {"PROTON_ENABLE_NVAPI": "1"}
+    assert hardware.profile_env(hw) == {}  # NVAPI va con el soporte NVIDIA de cada app
     text = "\n".join(hardware.summary(hw))
     assert "CUDA" in text and "580.95.05" in text
 

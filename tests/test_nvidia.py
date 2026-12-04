@@ -166,3 +166,16 @@ def test_proton_with_builtin_nvidia_libs_is_used(env, monkeypatch):
     assert not downloads
     s32 = app.prefix_path / "drive_c/windows/system32"
     assert not (s32 / "nvcuda.dll").is_symlink()
+
+
+def test_nvidia_off_also_turns_off_nvapi(env, monkeypatch):
+    """`malive nvidia APP off` quita también NVAPI (Armored Warfare se cerraba
+    en el garaje por su camino de NVIDIA y el «off» no lo evitaba)."""
+    from malive import config, prefix as pfx
+    monkeypatch.setattr(nvidia, "gpu_present", lambda: True)
+    monkeypatch.delenv("PROTON_ENABLE_NVAPI", raising=False)
+    app = config.App(id="aw", name="AW", kind="installed", prefix=str(env.tmp / "pfx-aw"),
+                     proton="GE-Proton10-1", nvidia=False)
+    e = {"PROTON_ENABLE_NVAPI": "1"}
+    pfx.setup_nvidia(app, config.load_global(), e)
+    assert "PROTON_ENABLE_NVAPI" not in e

@@ -374,6 +374,9 @@ def setup_nvidia(app: App, cfg: dict, env: dict[str, str]) -> dict[str, str]:
                 return nvidia.overrides()
         else:
             nvidia.unlink_from(app.prefix_path)
+            # Sin soporte NVIDIA, tampoco NVAPI (salvo que el usuario lo traiga)
+            if os.environ.get("PROTON_ENABLE_NVAPI") is None:
+                env.pop("PROTON_ENABLE_NVAPI", None)
     except OSError as e:
         log.warning("soporte NVIDIA en %s: %s", app.id, e)
     return {}
