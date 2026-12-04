@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.1.41
+- `malive proton use APP VERSIÓN` descarga la versión de GE-Proton si no
+  estaba (por ejemplo una más antigua, como GE-Proton9-25, para un juego que
+  solo funciona con ella). Al bajar de versión avisa de que Proton rehace sus
+  propios archivos del contenedor y que los programas y sus datos se quedan.
+
 ## 0.1.40
 - Battle.net salía en la barra de tareas como «Hearthstone»: el cliente de
   Battle.net que se abre al lanzar un juego se queda abierto (bandeja), y todo

@@ -94,3 +94,16 @@ def test_release_by_name(env, github):
     assert proton.release_by_name("GE-Proton11-11").tarball_name == "GE-Proton11-11.tar.gz"
     with pytest.raises(proton.ProtonError):
         proton.release_by_name("../../etc")
+
+
+def test_use_older_version_downloads_it(env, github, capsys):
+    """Un juego que solo va con un GE-Proton antiguo: `malive proton use APP
+    GE-Proton9-25` lo descarga y lo fija para esa app."""
+    from malive import cli
+    github("GE-Proton9-25")
+    config.App(id="aw", name="Armored Warfare", kind="installed", prefix="/tmp/aw", proton="GE-Proton10-1").save()
+    assert cli.main(["proton", "use", "aw", "GE-Proton9-25"]) == 0
+    assert "GE-Proton9-25" in proton.installed()
+    assert config.load_app("aw").proton == "GE-Proton9-25"
+    out = capsys.readouterr().out
+    assert "GE-Proton10-1 → GE-Proton9-25" in out

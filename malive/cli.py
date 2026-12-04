@@ -139,13 +139,31 @@ def cmd_proton(a) -> int:
             sys.exit(T("Uso: malive proton use APP VERSIÓN", "Usage: malive proton use APP VERSION"))
         app = _get_app(a.app)
         if not proton.is_valid(proton.path_of(a.version)):
-            versions = ", ".join(proton.installed()) or T("ninguna", "none")
-            sys.exit(T(f"{a.version} no está descargado. Versiones: {versions}",
-                       f"{a.version} is not downloaded. Versions: {versions}"))
-        print(T(f"Aviso: el prefijo de «{app.name}» se actualizará a {a.version} en el próximo arranque "
-                "y no se puede volver atrás sin reinstalar.",
-                f"Note: the prefix of «{app.name}» will be upgraded to {a.version} on its next start "
-                "and cannot go back without reinstalling."))
+            # Otra versión de GE-Proton (más antigua, para un juego que solo va
+            # con ella): se descarga de GitHub por su nombre, p. ej. GE-Proton9-25
+            print(T(f"Descargando {a.version}…", f"Downloading {a.version}…"))
+
+            def progress(done, total):
+                if total:
+                    print(f"\r  {done * 100 // total:3d}%  {_human(done)} / {_human(total)}", end="", flush=True)
+            try:
+                proton.download(proton.release_by_name(a.version), progress)
+            except proton.ProtonError as e:
+                print()
+                versions = ", ".join(proton.installed()) or T("ninguna", "none")
+                sys.exit(T(f"No se pudo descargar {a.version}: {e}\nDescargadas: {versions}",
+                           f"Could not download {a.version}: {e}\nDownloaded: {versions}"))
+            print()
+        if proton.version_key(a.version) < proton.version_key(app.proton):
+            print(T(f"Aviso: «{app.name}» pasa a una versión más antigua ({app.proton} → {a.version}). "
+                    "En el próximo arranque Proton rehace sus propios archivos del contenedor; los programas "
+                    "instalados y sus datos se quedan.",
+                    f"Note: «{app.name}» moves to an older version ({app.proton} → {a.version}). "
+                    "On its next start Proton rebuilds its own files in the container; installed programs "
+                    "and their data stay."))
+        else:
+            print(T(f"Aviso: el prefijo de «{app.name}» se actualizará a {a.version} en el próximo arranque.",
+                    f"Note: the prefix of «{app.name}» will be upgraded to {a.version} on its next start."))
         app.proton = a.version
         app.save()
         print(T(f"«{app.name}» usará {a.version}.", f"«{app.name}» will use {a.version}."))
